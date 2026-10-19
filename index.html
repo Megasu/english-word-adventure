@@ -964,6 +964,28 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
+    /* 全站备案信息：独立于练习页面，兼顾手机安全区和键盘访问。 */
+    .site-footer {
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .site-footer a {
+      color: #71543b;
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .site-footer a:focus-visible {
+      outline: 2px solid #71543b;
+      outline-offset: 4px;
+    }
+
     /* 响应式 */
     @media (max-width: 380px) {
       .home-title {
@@ -982,6 +1004,10 @@
 </head>
 <body data-page-node-id="NT0eQa5sxalMjjpKoC8Jem">
   <div id="root" data-page-node-id="FkftrTideBufTGgM3nOy2W"></div>
+  <!-- 备案号链接指向工信部备案管理系统。 -->
+  <footer class="site-footer" aria-label="网站备案信息">
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备19036119号-1</a>
+  </footer>
 
   <script src="https://sf3-scmcdn-cn.feishucdn.com/obj/feishu-static/miaoda/coding-unpkg-sdk/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
   <script src="https://sf3-scmcdn-cn.feishucdn.com/obj/feishu-static/miaoda/coding-unpkg-sdk/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
