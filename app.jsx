@@ -225,6 +225,9 @@ function SpellingPage({ level, onBack, onComplete }) {
   const handleSubmit = () => {
     if (!userAnswer.trim() || showResult) return;
     const result = checkWord(userAnswer, currentQuestion.en);
+    window.practiceStats?.("answer", {
+      section: "spelling", index: level.words.indexOf(currentQuestion), correct: result.correct
+    });
     resultsRef.current[currentIndex] = result.correct;
     setCheckResult({
       ...result,
@@ -375,6 +378,9 @@ function MatchingPage({ level, onBack, onComplete }) {
     const word = pairs[enIndex];
     const chiItem = chineseList[chiIndex];
     const isCorrect = chiItem.originalIndex === enIndex;
+    window.practiceStats?.("answer", {
+      section: "matching", index: level.words.indexOf(word), correct: isCorrect
+    });
     if (isCorrect) {
       setCorrectCount(c => c + 1);
       setMatchedPairs(prev => [...prev, { enIndex, chiIndex }]);
@@ -568,6 +574,10 @@ function FillBlankPage({ level, onBack, onComplete }) {
     if (userAnswers.some(a => !a.trim())) return;
     const results = currentQuestion.words.map((word, idx) => checkWord(userAnswers[idx], word));
     const allCorrect = results.every(r => r.correct);
+    window.practiceStats?.("answer", {
+      section: "fillblank", index: getFillBlankData()[level.id].indexOf(currentQuestion),
+      correct: allCorrect, blanks: results.map(r => r.correct)
+    });
     resultsRef.current[currentIndex] = allCorrect;
     setCheckResults(results);
     setShowResult(true);
@@ -760,6 +770,10 @@ function ExpressionFillPage({ level, onBack, onComplete }) {
     if (userAnswers.some(a => !a.trim())) return;
     const results = currentQuestion.words.map((word, idx) => checkWord(userAnswers[idx], word));
     const allCorrect = results.every(r => r.correct);
+    window.practiceStats?.("answer", {
+      section: "expression", index: getExpressionFillData()[level.id].indexOf(currentQuestion),
+      correct: allCorrect, blanks: results.map(r => r.correct)
+    });
     resultsRef.current[currentIndex] = allCorrect;
     setCheckResults(results);
     setShowResult(true);
@@ -972,6 +986,10 @@ function CompleteSentencePage({ level, onBack, onComplete }) {
   const handleSubmit = () => {
     if (!userAnswer.trim() || showResult) return;
     const result = checkCompleteSentence(userAnswer, currentQuestion.en);
+    window.practiceStats?.("answer", {
+      section: "complete", index: getCompleteSentenceData()[level.id].indexOf(currentQuestion),
+      correct: result.correct
+    });
     const diff = wordDiff(userAnswer, currentQuestion.en);
     resultsRef.current[currentIndex] = result.correct;
     setCheckResult({
@@ -1292,6 +1310,7 @@ function App() {
   }, [gradeId]);
 
   const handleReset = useCallback(() => {
+    window.practiceStats?.("reset");
     resetProgress(gradeId);
     setProgress(getDefaultProgress(gradeId));
     showToast("「" + getGrade(gradeId).label + "」进度已重置", "success");
@@ -1299,6 +1318,7 @@ function App() {
 
   const handleSwitchGrade = useCallback((nextGradeId) => {
     if (nextGradeId === gradeId) return;
+    window.practiceStats?.("switch", { grade: nextGradeId });
     setActiveGrade(nextGradeId);
     saveCurrentGrade(nextGradeId);
     setGradeId(nextGradeId);
@@ -1316,17 +1336,19 @@ function App() {
       showToast("先通关上一关吧~", "warning");
       return;
     }
+    window.practiceStats?.("start", { level: level.id });
     setCurrentLevel(level);
     setGameState({ levelId: level.id, sectionScores: {} });
     setPage(getActiveSections()[0]);
   }, [progress.unlockedLevel, showToast]);
 
   const goHome = useCallback(() => {
+    window.practiceStats?.(page === "result" ? "home" : "back", { level: currentLevel?.id });
     setPage("home");
     setCurrentLevel(null);
     setGameState(null);
     setProgress(loadProgress(gradeId));
-  }, [gradeId]);
+  }, [gradeId, page, currentLevel]);
 
   const handleSectionComplete = useCallback((sectionKey, correct, total) => {
     setGameState(prev => {
@@ -1343,6 +1365,7 @@ function App() {
 
   const handleGameComplete = useCallback((totalCorrect, totalQuestions, sectionScores) => {
     const stars = getStarsFromScore(totalCorrect, totalQuestions);
+    window.practiceStats?.("finish", { passed: stars >= 1 });
     const levelId = currentLevel.id;
     const wasCompleted = progress.levels[levelId] && progress.levels[levelId].completed;
 
@@ -1392,6 +1415,7 @@ function App() {
     const nextId = currentLevel.id + 1;
     if (nextId <= getLevels().length) {
       const nextLevel = getLevels().find(l => l.id === nextId);
+      window.practiceStats?.("next", { level: nextId });
       setCurrentLevel(nextLevel);
       setGameState({ levelId: nextId, sectionScores: {} });
       setPage(getActiveSections()[0]);
@@ -1400,6 +1424,7 @@ function App() {
 
   const handleReplay = useCallback(() => {
     if (!currentLevel) return;
+    window.practiceStats?.("replay", { level: currentLevel.id });
     setGameState({ levelId: currentLevel.id, sectionScores: {} });
     setPage(getActiveSections()[0]);
   }, [currentLevel]);

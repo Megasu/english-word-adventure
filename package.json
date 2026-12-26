@@ -2,5 +2,18 @@
   "name": "miaoda-design-html-app",
   "version": "0.1.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "3.0.1",
+    "@vercel/queue": "0.12.1"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "overrides": {
+    "@vercel/queue": {
+      "minimatch": "11.0.27"
+    }
+  }
 }

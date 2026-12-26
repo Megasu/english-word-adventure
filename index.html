@@ -1001,6 +1001,16 @@
       outline-offset: 4px;
     }
 
+    .privacy-setting {
+      color: #71543b;
+      max-width: 390px;
+      margin: 0 auto 6px;
+    }
+    .privacy-setting summary, .privacy-setting label { cursor: pointer; }
+    .privacy-setting p { margin: 8px 0; text-align: left; }
+    .privacy-setting label { display: inline-flex; align-items: center; gap: 6px; padding: 8px; font-size: 14px; }
+    .privacy-setting input { width: 17px; height: 17px; accent-color: #bd4b13; }
+
     /* 响应式 */
     @media (max-width: 380px) {
       .home-title {
@@ -1020,7 +1030,13 @@
 <body data-page-node-id="NT0eQa5sxalMjjpKoC8Jem">
   <div id="root" data-page-node-id="FkftrTideBufTGgM3nOy2W"></div>
   <!-- 备案号链接指向工信部备案管理系统。 -->
-  <footer class="site-footer" aria-label="网站备案信息">
+  <footer class="site-footer" aria-label="统计设置与网站备案信息">
+    <details class="privacy-setting">
+      <summary>家长须知与匿名统计设置</summary>
+      <p>为改进练习，网站按天汇总访问次数、前台使用时长、选册与闯关操作、练过的题目和对错。仅发送题库编号和计数，不上传填写的答案、姓名或学习存档。每日去重在本机完成，不建立个人学习档案。</p>
+      <p>网站使用 Vercel 处理统计，后台展示最近 90 天的汇总。家长可随时在此关闭本浏览器后续统计，或使用浏览器的请勿跟踪设置。关闭后仍可正常闯关和保存进度。</p>
+      <label><input type="checkbox" id="stats-setting">允许匿名统计</label>
+    </details>
     <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备19036119号-1</a>
   </footer>
 
@@ -1041,6 +1057,7 @@
   <script src="data/grade5b.js"></script>
   <script src="data/grade6b.js"></script>
   <script src="data/index.js"></script>
+  <script src="metrics.js"></script>
   <script type="text/babel" src="app.jsx"></script>
 </body>
 </html>

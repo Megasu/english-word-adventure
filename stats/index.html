@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>学习统计 · 英语词句大闯关</title>
+  <link rel="icon" href="/icons/icon-96.png">
+  <link rel="stylesheet" href="/stats/stats.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M3 5c3-1 6-.7 9 1.5C15 4.3 18 4 21 5v14c-3-1-6-.7-9 1.5C9 18.3 6 18 3 19zM12 6.5v14"/></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5c4 .2 4 6 0 6.5M18 14a6 6 0 0 1 3.5 5.5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M8 12l3 3 5-6M8 4h8M7 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6m6 0a8 8 0 1 0-1 6"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-4-4 4 4-4 4"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap nav">
+      <div class="brand"><span class="logo"><svg><use href="#book"/></svg></span>英语词句大闯关</div>
+      <div class="row" id="navActions" hidden>
+        <span id="updated" class="quiet"></span>
+        <button id="refreshButton"><svg><use href="#refresh"/></svg>刷新</button>
+        <button id="logout" class="plain"><svg><use href="#exit"/></svg>退出</button>
+      </div>
+    </div>
+  </header>
+  <p id="status" role="status" class="wrap">正在读取统计…</p>
+  <main class="signin" id="signin" hidden>
+    <form id="login" class="panel">
+      <span class="logo"><svg><use href="#lock"/></svg></span>
+      <h1>学习统计</h1>
+      <p>仅供网站管理员查看</p>
+      <label for="key">管理员口令</label>
+      <input id="key" type="password" required autocomplete="current-password" maxlength="128" placeholder="请输入口令">
+      <p id="loginError" role="alert"></p>
+      <button class="primary" type="submit">进入统计后台</button>
+      <a href="/">返回英语词句大闯关</a>
+    </form>
+  </main>
+  <main class="wrap" id="dashboard" hidden>
+    <div class="head">
+      <div><h1>学习统计</h1><div class="quiet" id="period"></div></div>
+      <div class="dateTools">
+        <div class="segmented" id="range">
+          <button data-range="today">今天</button><button data-range="yesterday">昨天</button>
+          <button data-range="7">近 7 天</button><button data-range="30">近 30 天</button><button data-range="custom">自选</button>
+        </div>
+        <form id="customRange" class="row" hidden>
+          <input type="date" id="from" aria-label="开始日期" required> 至 <input type="date" id="to" aria-label="结束日期" required><button>查看</button>
+        </form>
+      </div>
+    </div>
+    <section class="kpis" id="kpis" aria-label="访问概览"></section>
+    <div class="insights">
+      <section class="panel">
+        <div class="panelHead">
+          <h2>每日趋势</h2>
+          <select id="metric" aria-label="趋势指标">
+            <option value="visitors">访客数</option><option value="views">打开次数</option>
+            <option value="learners">答题访客</option><option value="seconds">使用时长</option>
+            <option value="study">练习时长</option><option value="attempts">作答次数</option>
+          </select>
+        </div>
+        <p class="quiet" id="chartNote"></p>
+        <div id="chart"></div>
+        <div class="chartCaption"><span id="chartLabel"></span><button class="plain link" id="toggleDays" aria-expanded="false">每日明细</button></div>
+      </section>
+      <section class="panel">
+        <div class="panelHead"><h2>闯关操作</h2><span class="quiet">次数</span></div>
+        <div class="actions" id="actions"></div>
+      </section>
+    </div>
+    <section class="panel" id="dayPanel" hidden>
+      <div class="panelHead"><h2>每日明细</h2><button id="exportDays"><svg><use href="#download"/></svg>导出 CSV</button></div>
+      <div class="tableWrap" id="daily"></div>
+    </section>
+    <div class="head sub">
+      <h2>学习内容</h2>
+      <div class="row filters">
+        <select id="grade" aria-label="选择教材"><option value="">全部教材</option></select>
+        <select id="level" aria-label="选择关卡" disabled><option value="">全部关卡</option></select>
+      </div>
+    </div>
+    <section class="panel">
+      <div class="panelHead"><h3>教材与关卡</h3><span class="quiet" id="studyTime"></span></div>
+      <div id="units" class="tableWrap"></div>
+      <div class="types" id="types"></div>
+    </section>
+    <section class="panel itemsPanel">
+      <div class="panelHead">
+        <div class="segmented" id="kind">
+          <button data-kind="words" aria-pressed="true">练过的词</button>
+          <button data-kind="sentences" aria-pressed="false">练过的句子</button>
+        </div>
+        <button id="exportItems"><svg><use href="#download"/></svg>导出 CSV</button>
+      </div>
+      <div class="searchRow">
+        <input type="search" id="search" autocomplete="off" aria-label="搜索英文或中文" placeholder="搜索英文或中文">
+        <select id="section" aria-label="选择题型"></select>
+        <select id="sort" aria-label="排序方式"><option value="attempts">练得最多</option><option value="miss">错得最多</option><option value="accuracy">正确率最低</option></select>
+      </div>
+      <p id="itemNote" class="quiet"></p>
+      <div class="tableWrap" id="items"></div>
+      <div class="pagination" id="pagination" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+    </section>
+    <details class="panel help">
+      <summary>这些数字怎么算？</summary>
+      <ul>
+        <li>按北京时间零点分天。浏览器在本机标记当天首次访问和首次作答，不上传访客编号。多天合计按人次计算，换浏览器或清除本地数据可能重复计数。</li>
+        <li>页面打开或刷新计一次访问。提交过至少一题才算答题访客。浏览器阻止统计、用户关闭统计、管理员已登录或网络中断时可能少计。</li>
+        <li>使用时长只累计网站在前台的时间，连续 60 秒无操作暂停。练习时长只计算关卡内的时间，首页和成绩页不算。均为估算值。</li>
+        <li>开始闯关含重玩和进入下一关。答完所有环节记完成，获得至少一星记通关。配对每次尝试都计对错，多空题按整题计一次。</li>
+        <li>词汇统计含拼写、配对、填词和表达中实际作答的空。每个空分别判定。整句默写只计入句子。练习次数和正确率仅反映提交情况，不能证明已经掌握。</li>
+        <li>显示上线后最近 90 天的匿名合计。页面约每 30 秒上报一次，打开或刷新后台会合并待处理的数据。</li>
+      </ul>
+    </details>
+  </main>
+  <script type="module" src="/stats/stats.js"></script>
+</body>
+</html>

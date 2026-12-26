@@ -1,4 +1,4 @@
-# Dependencies (none expected — buildless — but keep ignored just in case)
+# Dependencies
 node_modules/
 
 # Build / deploy output
