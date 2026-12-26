@@ -85,6 +85,15 @@ test('无操作最多计时 60 秒，失焦期间暂停，首页时长不计入�
   assert.equal(b.count('g3b.1.study'), 69);
 });
 
+test('同一轮关页事件不会重复发送最后一包', () => {
+  const b = browser();
+  b.stats('reset');
+  b.event('pagehide');
+  b.event('pagehide');
+  assert.equal(b.batches.length, 1);
+  assert.equal(b.count('g3b.reset'), 1);
+});
+
 test('持续练习穿过北京时间零点，两天分别结算活跃时间和答题访客', () => {
   const b = browser({start:'2026-12-25T15:59:54Z'});
   b.stats('start', {level: 1});

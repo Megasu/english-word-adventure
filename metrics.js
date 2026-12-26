@@ -109,6 +109,8 @@
   }
 
   function setVisible(next, closing = false) {
+    // 关闭同一页时 visibilitychange 和 pagehide 会连续触发。
+    if (!visible && !next) return;
     tick();
     visible = next;
     if (visible) active();
