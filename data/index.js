@@ -1,5 +1,5 @@
 // 数据层核心逻辑：年级注册表、存档、判题辅助
-// 依赖：先加载 data/grade3a.js、data/grade6a.js，最后加载本文件
+// 依赖：先加载各册的词句题库，最后加载本文件
 
 // 工具函数：打乱数组
 function shuffleArray(arr) {
@@ -44,9 +44,8 @@ function pickCount(sectionKey, available) {
 }
 
 // ========== 年级/教材注册表 ==========
-// 新增年级只需在这里加一项：levels 用词库，sections 保留该年级有题库的环节
-// 数组顺序 = 首页展示顺序，同时决定默认选中哪个年级
-const GRADES = [
+// 上册保留原存档 ID。下册沿用同年级的题型、题量和大小写规则。
+const UPPER_GRADES = [
   {
     id: "g3",
     label: "三年级上册",
@@ -105,7 +104,25 @@ const GRADES = [
     completeSentence: COMPLETE_SENTENCE_DATA,
     sections: ["spelling", "matching", "fillblank", "expression", "complete"]
   }
-].filter(g => g.levels && g.levels.length > 0);
+];
+
+const LOWER_BOOKS = {
+  g3: typeof GRADE3B_DATA !== "undefined" ? GRADE3B_DATA : null,
+  g4: typeof GRADE4B_DATA !== "undefined" ? GRADE4B_DATA : null,
+  g5: typeof GRADE5B_DATA !== "undefined" ? GRADE5B_DATA : null,
+  g6: typeof GRADE6B_DATA !== "undefined" ? GRADE6B_DATA : null
+};
+
+const LOWER_GRADES = UPPER_GRADES.map(({ id, tag, emoji, sections, questionCounts, lenientCase }) => ({
+  id: id + "b",
+  label: tag + "下册",
+  tag, emoji, sections, questionCounts, lenientCase,
+  subtitle: "人教PEP版" + tag + "下册单元词汇与常用表达法",
+  ...LOWER_BOOKS[id]
+}));
+
+// 首页按上、下册各排一行，默认仍选三年级上册。
+const GRADES = [...UPPER_GRADES, ...LOWER_GRADES].filter(g => g.levels && g.levels.length > 0);
 
 // 旧版（单年级）存档当初记的是六年级进度，迁移目标固定为 g6，
 // 不能写成 GRADES[0].id —— 年级顺序调整后会把六年级进度错塞给三年级
@@ -160,7 +177,7 @@ function getSectionMeta(key) {
 }
 
 // ========== 工具函数：进度存储 ==========
-// 每个年级一份独立存档，互不干扰
+// 每册一份独立存档，互不干扰
 const STORAGE_PREFIX = "englishGame:v1";
 const LEGACY_STORAGE_KEY = "englishGameProgress"; // 旧版本（单年级）存档，仅迁移不回写
 const CURRENT_GRADE_KEY = STORAGE_PREFIX + ":currentGrade";

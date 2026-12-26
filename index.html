@@ -67,6 +67,7 @@
     /* Toast */
     .toast {
       position: fixed;
+      pointer-events: none;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
@@ -201,7 +202,7 @@
     }
 
     .home-subtitle {
-      font-size: 15px;
+      font-size: clamp(14px, 4.3vw, 15px);
       color: #4A3520;
       font-weight: 500;
       margin-bottom: 4px;
@@ -209,23 +210,33 @@
 
     /* 年级切换 */
     .grade-switch {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
       margin: 14px 0 10px;
     }
 
     .grade-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
+      white-space: nowrap;
       background: white;
-      color: #8B7355;
+      color: #795E40;
       border: 2px solid #FFE8CC;
-      border-radius: 20px;
-      padding: 7px 15px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 24px;
+      padding: 6px 2px;
+      font-size: clamp(14px, 4vw, 16px);
+      font-weight: 700;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      transition: all 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .grade-chip:focus-visible {
+      outline: 2px solid #8B4820;
+      outline-offset: 2px;
     }
 
     .grade-chip:active {
@@ -579,12 +590,14 @@
 
     .matching-column {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
     .match-item {
+      overflow-wrap: anywhere;
       background: white;
       border: 2px solid #FFE8CC;
       border-radius: 12px;
@@ -654,11 +667,13 @@
 
     .blank-input-wrapper {
       display: inline-block;
+      max-width: calc(100% - 4px);
       margin: 0 2px;
       vertical-align: middle;
     }
 
     .blank-input {
+      max-width: 100%;
       border: none;
       border-bottom: 2px solid #FF8C42;
       background: #FFF8F0;
@@ -1021,6 +1036,10 @@
   <script src="data/grade5a.js"></script>
   <script src="data/grade5a_sentences.js"></script>
   <script src="data/grade6a.js"></script>
+  <script src="data/grade3b.js"></script>
+  <script src="data/grade4b.js"></script>
+  <script src="data/grade5b.js"></script>
+  <script src="data/grade6b.js"></script>
   <script src="data/index.js"></script>
   <script type="text/babel" src="app.jsx"></script>
 </body>

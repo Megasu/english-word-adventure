@@ -3,6 +3,16 @@ const { useState, useEffect, useCallback, useRef } = React;
 
 // ========== 通用组件 ==========
 
+// 答对后会短暂停留展示反馈。返回或换册时取消旧题的跳转和结算。
+function useAutoAdvance() {
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (next, delay = 800) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(next, delay);
+  };
+}
+
 function BackButton({ onBack }) {
   return React.createElement(
     "button",
@@ -72,18 +82,22 @@ function HomePage({ grade, grades, progress, onStartLevel, onReset, onSwitchGrad
       React.createElement("h1", { className: "home-title" }, "🎒 英语词句大闯关"),
       grades.length > 1 && React.createElement(
         "div",
-        { className: "grade-switch" },
+        { className: "grade-switch", role: "group", "aria-label": "选择年级和册次" },
         grades.map(g => React.createElement(
           "button",
           {
             key: g.id,
             className: "grade-chip" + (g.id === grade.id ? " active" : ""),
+            "aria-label": g.label,
+            "aria-pressed": g.id === grade.id,
+            title: g.label,
             onClick: () => onSwitchGrade(g.id)
           },
-          g.emoji, " ", g.label
+          React.createElement("span", { "aria-hidden": true }, g.emoji),
+          g.label.replace("年级", "").replace("册", "")
         ))
       ),
-      React.createElement("p", { className: "home-subtitle" }, grade.subtitle),
+      React.createElement("p", { className: "home-subtitle", "aria-live": "polite" }, grade.subtitle),
       React.createElement("p", { className: "home-author" }, "编制者：Miss Liang")
     ),
     React.createElement(
@@ -117,7 +131,7 @@ function HomePage({ grade, grades, progress, onStartLevel, onReset, onSwitchGrad
           React.createElement(
             "div",
             { className: "level-card-footer" },
-            React.createElement("span", { className: "word-count" }, level.words.length, " 个单词"),
+            React.createElement("span", { className: "word-count" }, level.words.length, " 个词条"),
             React.createElement(
               "span",
               { className: "level-stars" },
@@ -154,7 +168,7 @@ function HomePage({ grade, grades, progress, onStartLevel, onReset, onSwitchGrad
           { className: "modal-body", style: { textAlign: "center" } },
           "将重置「" + grade.label + "」的全部关卡进度和星星数，此操作不可恢复。",
           React.createElement("br"),
-          "其它年级的进度不受影响。"
+          "其他册的进度不受影响。"
         ),
         React.createElement(
           "div",
@@ -178,6 +192,7 @@ function HomePage({ grade, grades, progress, onStartLevel, onReset, onSwitchGrad
 // ========== 拼写页 ==========
 
 function SpellingPage({ level, onBack, onComplete }) {
+  const scheduleNext = useAutoAdvance();
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState("");
@@ -200,7 +215,8 @@ function SpellingPage({ level, onBack, onComplete }) {
 
   useEffect(() => {
     if (inputRef.current && !showResult) {
-      setTimeout(() => inputRef.current.focus(), 100);
+      const timer = setTimeout(() => inputRef.current?.focus(), 100);
+      return () => clearTimeout(timer);
     }
   }, [currentIndex, showResult]);
 
@@ -218,7 +234,7 @@ function SpellingPage({ level, onBack, onComplete }) {
     setShowResult(true);
     if (result.correct) {
       setCorrectCount(c => c + 1);
-      setTimeout(() => { goNext(); }, 800);
+      scheduleNext(goNext);
     }
   };
 
@@ -262,7 +278,7 @@ function SpellingPage({ level, onBack, onComplete }) {
       color: level.color
     }),
     React.createElement("div", { className: "section-title", style: { color: level.color } }, "📝 拼写测试"),
-    React.createElement("div", { className: "section-subtitle" }, "看中文，写出对应的英文单词"),
+    React.createElement("div", { className: "section-subtitle" }, "看中文，写出对应的英文单词或短语"),
     React.createElement(
       QuizCard,
       { color: level.color },
@@ -274,7 +290,7 @@ function SpellingPage({ level, onBack, onComplete }) {
         value: userAnswer,
         onChange: (e) => setUserAnswer(e.target.value),
         onKeyDown: handleKeyDown,
-        placeholder: "请输入英文单词",
+        placeholder: "请输入英文单词或短语",
         autoComplete: "off",
         autoCapitalize: "off",
         autoCorrect: "off",
@@ -329,6 +345,7 @@ function SpellingPage({ level, onBack, onComplete }) {
 // ========== 配对页 ==========
 
 function MatchingPage({ level, onBack, onComplete }) {
+  const scheduleNext = useAutoAdvance();
   const [pairs, setPairs] = useState([]);
   const [chineseList, setChineseList] = useState([]);
   const [selectedEnglish, setSelectedEnglish] = useState(null);
@@ -365,7 +382,7 @@ function MatchingPage({ level, onBack, onComplete }) {
       setSelectedChinese(null);
       showToastMsg("✓ " + word.en + " = " + word.cn, "success");
       if (matchedPairs.length + 1 >= pairs.length) {
-        setTimeout(() => { onComplete(correctCount + 1, pairs.length); }, 1000);
+        scheduleNext(() => onComplete(correctCount + 1, pairs.length), 1000);
       }
     } else {
       setWrongPair({
@@ -502,6 +519,7 @@ function MatchingPage({ level, onBack, onComplete }) {
 // ========== 填空页 ==========
 
 function FillBlankPage({ level, onBack, onComplete }) {
+  const scheduleNext = useAutoAdvance();
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState([]);
@@ -513,7 +531,7 @@ function FillBlankPage({ level, onBack, onComplete }) {
 
   useEffect(() => {
     const allQuestions = getFillBlankData()[level.id] || [];
-    const selected = sampleArray(allQuestions, Math.min(6, allQuestions.length));
+    const selected = sampleArray(allQuestions, pickCount("fillblank", allQuestions.length));
     setQuestions(selected);
     setCurrentIndex(0);
     setCorrectCount(0);
@@ -555,7 +573,7 @@ function FillBlankPage({ level, onBack, onComplete }) {
     setShowResult(true);
     if (allCorrect) {
       setCorrectCount(c => c + 1);
-      setTimeout(() => { goNext(); }, 800);
+      scheduleNext(goNext);
     }
   };
 
@@ -693,6 +711,7 @@ function FillBlankPage({ level, onBack, onComplete }) {
 // ========== 表达填空页 ==========
 
 function ExpressionFillPage({ level, onBack, onComplete }) {
+  const scheduleNext = useAutoAdvance();
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState([]);
@@ -704,7 +723,7 @@ function ExpressionFillPage({ level, onBack, onComplete }) {
 
   useEffect(() => {
     const allQuestions = getExpressionFillData()[level.id] || [];
-    const selected = sampleArray(allQuestions, Math.min(6, allQuestions.length));
+    const selected = sampleArray(allQuestions, pickCount("expression", allQuestions.length));
     setQuestions(selected);
     setCurrentIndex(0);
     setCorrectCount(0);
@@ -746,7 +765,7 @@ function ExpressionFillPage({ level, onBack, onComplete }) {
     setShowResult(true);
     if (allCorrect) {
       setCorrectCount(c => c + 1);
-      setTimeout(() => { goNext(); }, 800);
+      scheduleNext(goNext);
     }
   };
 
@@ -912,6 +931,7 @@ function ExpressionFillPage({ level, onBack, onComplete }) {
 // ========== 完整句子页 ==========
 
 function CompleteSentencePage({ level, onBack, onComplete }) {
+  const scheduleNext = useAutoAdvance();
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswer, setUserAnswer] = useState("");
@@ -963,7 +983,7 @@ function CompleteSentencePage({ level, onBack, onComplete }) {
     setShowResult(true);
     if (result.correct) {
       setCorrectCount(c => c + 1);
-      setTimeout(() => { goNext(); }, 800);
+      scheduleNext(goNext);
     }
   };
 
@@ -1286,8 +1306,8 @@ function App() {
     setPage("home");
     setCurrentLevel(null);
     setGameState(null);
-    showToast("已切换到 " + getGrade(nextGradeId).label, "success");
-  }, [gradeId, showToast]);
+    setToast(null);
+  }, [gradeId]);
 
   const startLevel = useCallback((levelId) => {
     const level = getLevels().find(l => l.id === levelId);
