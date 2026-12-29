@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <title>学习统计 · 英语词句大闯关</title>
   <link rel="icon" href="/icons/icon-96.png">
-  <link rel="stylesheet" href="/stats/stats.css">
+  <link rel="stylesheet" href="/teacher/stats.css">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -35,9 +35,9 @@
     <form id="login" class="panel">
       <span class="logo"><svg><use href="#lock"/></svg></span>
       <h1>学习统计</h1>
-      <p>仅供网站管理员查看</p>
-      <label for="key">管理员口令</label>
-      <input id="key" type="password" required autocomplete="current-password" maxlength="128" placeholder="请输入口令">
+      <p>仅供教师查看</p>
+      <label for="key">教师密码</label>
+      <input id="key" type="password" required autocomplete="current-password" inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]{4}" placeholder="请输入 4 位数字密码">
       <p id="loginError" role="alert"></p>
       <button class="primary" type="submit">进入统计后台</button>
       <a href="/">返回英语词句大闯关</a>
@@ -121,6 +121,6 @@
       </ul>
     </details>
   </main>
-  <script type="module" src="/stats/stats.js"></script>
+  <script type="module" src="/teacher/stats.js"></script>
 </body>
 </html>

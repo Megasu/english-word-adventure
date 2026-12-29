@@ -3,6 +3,11 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/stats", "destination": "/teacher", "permanent": true },
+    { "source": "/stats/", "destination": "/teacher", "permanent": true },
+    { "source": "/stats/index.html", "destination": "/teacher", "permanent": true }
+  ],
   "functions": {
     "api/collect.js": { "includeFiles": "data/*.js" },
     "api/stats.js": { "maxDuration": 30 },
@@ -13,7 +18,7 @@
   },
   "headers": [
     {
-      "source": "/stats(.*)",
+      "source": "/teacher(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "private, no-store" },
         { "key": "Referrer-Policy", "value": "no-referrer" },

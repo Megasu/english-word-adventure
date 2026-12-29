@@ -13,9 +13,8 @@ function browser({ start = '2026-12-26T03:00:00Z', files = new Map(), dnt, stora
   const events = {};
   let now = Date.parse(start);
   const listen = (type, fn) => { events[type] = fn; };
-  const settings = { addEventListener: listen };
   const window = { addEventListener: listen };
-  const document = { addEventListener: listen, hidden: false, getElementById: () => settings };
+  const document = { addEventListener: listen, hidden: false };
   const capture = body => {
     const batch = JSON.parse(body);
     assert.ok(parseBatch(batch, limits, now), body);
@@ -42,7 +41,7 @@ function browser({ start = '2026-12-26T03:00:00Z', files = new Map(), dnt, stora
     setInterval: fn => listen('interval', fn)
   });
   return {
-    batches, files, settings, event: key => events[key](), advance: seconds => { now += seconds * 1000; },
+    batches, files, event: (key, event) => events[key](event), advance: seconds => { now += seconds * 1000; },
     stats: window.practiceStats, setOnline() { offline = false; events.online(); },
     count: key => batches.reduce((n,b) => n + (b.counts[key] || 0), 0)
   };
@@ -106,11 +105,11 @@ test('持续练习穿过北京时间零点，两天分别结算活跃时间和�
     [['2026-12-25',1,1,6,6], ['2026-12-26',1,1,4,4]]);
 });
 
-test('用户关闭统计时丢弃未发数据，请勿跟踪时不写统计标记', () => {
+test('移除设置入口后保留旧版关闭选择，请勿跟踪时不写统计标记', () => {
   const b = browser();
   b.stats('start', {level:1});
-  b.settings.checked = false;
-  b.event('change');
+  b.files.set('englishGame:stats:disabled', '1');
+  b.event('storage', {key:'englishGame:stats:disabled'});
   b.advance(35);
   b.event('interval');
   b.stats('back');

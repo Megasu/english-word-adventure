@@ -22,15 +22,17 @@ function equal(a, b) {
 }
 
 export function configured() {
-  return (process.env.STATS_ADMIN_KEY?.length || 0) >= 32;
+  return (process.env.STATS_ADMIN_KEY?.length || 0) >= 32 && /^\d{4}$/.test(process.env.TEACHER_PIN || '');
 }
 
 export function validKey(value) {
-  return configured() && equal(value, process.env.STATS_ADMIN_KEY);
+  return configured() && equal(value, process.env.TEACHER_PIN);
 }
 
 function signature(payload) {
-  return createHmac('sha256', process.env.STATS_ADMIN_KEY).update('dashboard:' + payload).digest('base64url');
+  // 会话用独立的长密钥签名，修改教师密码后旧会话自动失效。
+  return createHmac('sha256', process.env.STATS_ADMIN_KEY)
+    .update('teacher:' + process.env.TEACHER_PIN + ':' + payload).digest('base64url');
 }
 
 export function setLogin(res, loggedIn, now = Date.now()) {

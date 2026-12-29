@@ -75,20 +75,6 @@ function HomePage({ grade, grades, progress, onStartLevel, onReset, onSwitchGrad
       "div",
       { className: "home-header" },
       React.createElement(
-        "button",
-        {
-          className: "privacy-button", title: "隐私设置", "aria-label": "隐私设置",
-          "aria-haspopup": "dialog", "aria-controls": "privacy-dialog",
-          onClick: () => document.getElementById("privacy-dialog")?.showModal()
-        },
-        React.createElement(
-          "svg",
-          { width: 21, height: 21, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
-            strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
-          React.createElement("path", { d: "M12 2 4 5v6c0 5.1 3.4 8.8 8 11 4.6-2.2 8-5.9 8-11V5zM9 12l2 2 4-5" })
-        )
-      ),
-      React.createElement(
         "div",
         { className: "star-badge" },
         "⭐ ", totalStars, " / ", maxStars

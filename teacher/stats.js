@@ -188,7 +188,7 @@ async function refresh() {
     if (!response.ok) throw new Error();
     const data = await response.json();
     if (!course) {
-      const source = await fetch('/stats/course.json', { cache: 'no-cache' });
+      const source = await fetch('/teacher/course.json', { cache: 'no-cache' });
       if (!source.ok) throw new Error();
       course = await source.json();
       for (const g of course) $('grade').add(new Option(g.label, g.id));
@@ -226,7 +226,7 @@ $('login').onsubmit = async e => {
     const response = await post({ key: $('key').value.trim() });
     $('key').value = '';
     if (response.status === 401) {
-      $('loginError').textContent = '口令不正确，请重新输入。';
+      $('loginError').textContent = '密码不正确，请重新输入。';
       $('key').focus();
     } else if (!response.ok) throw new Error();
     else await refresh();
@@ -239,7 +239,7 @@ $('login').onsubmit = async e => {
 $('logout').onclick = async () => {
   try {
     if (!(await post({ action: 'logout' })).ok) throw new Error();
-    location.replace('/stats/');
+    location.replace('/teacher');
   } catch {
     notice('未能退出，请检查网络后重试。');
   }

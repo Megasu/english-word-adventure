@@ -4,7 +4,7 @@ import { loadCourse, counterLimits } from '../api/_lib/course.js';
 import { chinaDay, emptyState, parseBatch, mergeBatches, report } from '../api/_lib/model.js';
 import { persist, flushGroup } from '../api/_lib/rollup.js';
 import { sameOrigin, setLogin, signedIn, validKey } from '../api/_lib/access.js';
-import { courseSummary, groupItems, overview, toCSV, totalFor } from '../stats/report.js';
+import { courseSummary, groupItems, overview, toCSV, totalFor } from '../teacher/report.js';
 
 const course = loadCourse();
 const limits = counterLimits(course);
@@ -122,14 +122,20 @@ test('多空题、配对重试和整句默写按各自口径汇总，可筛选�
   assert.equal(toCSV([['=formula','a"b','中,文']]), '\ufeff"\'=formula","a""b","中,文"');
 });
 
-test('无口令默认拒绝，登录有效期七天，退出或更换口令后失效', () => {
+test('四位教师密码保留前导零，签名密钥无法登录，修改密码或密钥后旧会话失效', () => {
   const old = process.env.STATS_ADMIN_KEY;
+  const oldPin = process.env.TEACHER_PIN;
   try {
     delete process.env.STATS_ADMIN_KEY;
+    delete process.env.TEACHER_PIN;
     assert.equal(validKey(''), false);
     process.env.STATS_ADMIN_KEY = 'a'.repeat(43);
-    assert.equal(validKey('a'.repeat(43)), true);
-    assert.equal(validKey('b'.repeat(43)), false);
+    assert.equal(validKey('a'.repeat(43)), false);
+    process.env.TEACHER_PIN = '0137';
+    assert.equal(validKey('0137'), true);
+    assert.equal(validKey(137), false);
+    assert.equal(validKey('0138'), false);
+    assert.equal(validKey('a'.repeat(43)), false);
     assert.equal(sameOrigin({ headers: {host:'test.local',origin:'https://other.local'} }), false);
     assert.equal(sameOrigin({ headers: {host:'test.local',origin:'https://test.local'} }), true);
     let cookie;
@@ -139,6 +145,9 @@ test('无口令默认拒绝，登录有效期七天，退出或更换口令后�
     const req = {headers:{cookie:cookie.split(';')[0]}};
     assert.ok(signedIn(req, now+1000));
     assert.equal(signedIn(req, now+7*86400000), false);
+    process.env.TEACHER_PIN = '0258';
+    assert.equal(signedIn(req, now+1000), false);
+    process.env.TEACHER_PIN = '0137';
     process.env.STATS_ADMIN_KEY = 'b'.repeat(43);
     assert.equal(signedIn(req, now+1000), false);
     setLogin(res, false, now);
@@ -147,5 +156,7 @@ test('无口令默认拒绝，登录有效期七天，退出或更换口令后�
   } finally {
     if (old === undefined) delete process.env.STATS_ADMIN_KEY;
     else process.env.STATS_ADMIN_KEY = old;
+    if (oldPin === undefined) delete process.env.TEACHER_PIN;
+    else process.env.TEACHER_PIN = oldPin;
   }
 });

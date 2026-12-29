@@ -6,7 +6,6 @@
   const hour = 3600000;
   const dayOf = ms => new Date(ms + 8 * hour).toISOString().slice(0, 10);
   const blocked = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
-  const settings = document.getElementById('stats-setting');
   const memory = {};
   function read(key) {
     try { return localStorage.getItem(prefix + key) ?? memory[key]; } catch { return memory[key]; }
@@ -119,10 +118,6 @@
 
   function syncSettings() {
     enabled = !blocked && read('disabled') !== '1' && /^https?:$/.test(location.protocol);
-    if (settings) {
-      settings.checked = enabled;
-      settings.disabled = blocked || !/^https?:$/.test(location.protocol);
-    }
     if (enabled) {
       last = Date.now();
       active();
@@ -132,10 +127,6 @@
       for (const key in fractions) delete fractions[key];
     }
   }
-  settings?.addEventListener('change', () => {
-    save('disabled', settings.checked ? '0' : '1');
-    syncSettings();
-  });
   window.addEventListener('storage', e => { if (e.key === prefix + 'disabled') syncSettings(); });
   for (const event of ['pointerdown', 'keydown', 'input', 'touchstart', 'scroll']) {
     window.addEventListener(event, active, { passive: true, capture: true });
